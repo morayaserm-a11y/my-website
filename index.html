@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ammar's Empire | الإمبراطورية الرقمية</title>
+    <!-- استيراد خطوط خرافية من جوجل -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght=700;900&family=Cairo:wght=600;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* الكود السحري لمنع الحركة اليمين والشمال */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #16171d 0%, #070709 100%);
+            background-color: #070709;
+            color: #ffffff;
+            font-family: 'Cairo', 'Orbitron', sans-serif;
+            overflow-x: hidden;
+            width: 100%;
+            cursor: none; /* إلغاء شكل الماوس التقليدي */
+        }
+
+        /* 1. الماوس النيون التفاعلي */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #00f0ff;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            border-radius: 50%;
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #ff007f;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9998;
+            border-radius: 50%;
+            transition: transform 0.1s ease-out, width 0.2s, height 0.2s, border-color 0.2s;
+        }
+
+        .cursor-hover .cursor-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #ff007f;
+        }
+        .cursor-hover .cursor-outline {
+            width: 60px;
+            height: 60px;
+            border-color: #00f0ff;
+            background-color: rgba(0, 240, 255, 0.1);
+        }
+
+        /* 2. شريط التنقل الزجاجي (Floating Navbar) */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(7, 7, 9, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+            z-index: 1000;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            color: #00f0ff;
+            text-shadow: 0 0 10px #00f0ff;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            color: #b0b3b8;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #ff007f;
+            box-shadow: 0 0 8px #ff007f;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+            text-shadow: 0 0 5px #ff007f;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* تنسيق الأقسام */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 100px 20px 60px 20px;
+            width: 100%;
+        }
+
+        #hero {
+            height: 100vh;
+            padding-top: 0;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* عنوان الجليتش الأسطوري */
+        .glitch-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(45px, 9vw, 90px);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: #fff;
+            position: relative;
+            text-shadow: 0 0 10px #00f0ff, 0 0 20px #00f0ff;
+            animation: glitch 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        .glitch-title::before,
+        .glitch-title::after {
+            content: "AMMAR'S";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: #070709;
+        }
+
+        .glitch-title::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff007f;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch-title::after {
+            left: -2px;
+            text-shadow: -2px 0 #00f0ff, 0 2px #00f0ff;
+            clip: rect(85px, 450px, 140px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        .subtitle {
+            font-size: clamp(16px, 4vw, 24px);
+            font-weight: 600;
+            color: #ff007f;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 10px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px #ff007f;
+        }
+
+        .btn-enter {
+            font-family: 'Cairo', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            color: #fff;
+            background: transparent;
+            border: 3px solid #00f0ff;
+            padding: 15px 40px;
+            cursor: none;
+            position: relative;
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-enter:hover {
+            background-color: #00f0ff;
+            color: #000;
+            box-shadow: 0 0 35px #00f0ff;
+            transform: scale(1.05) translateY(-3px);
+        }
+
+        /* 3. قسم "الملف الشخصي الفخم" (About Me) */
+        .about-wrapper {
+            display: flex;
+            flex-direction: row-reverse;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            max-width: 1100px;
+            width: 100%;
+            z-index: 2;
+        }
+
+        /* إطار الصورة النيون الهادي التفاعلي */
+        .profile-img-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, #00f0ff 0%, #ff007f 100%);
+            animation: neonPulse 3s ease-in-out infinite alternate;
+            flex-shrink: 0;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .profile-img-container:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.6), 0 0 60px rgba(255, 0, 127, 0.5);
+        }
+
+        .profile-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #070709;
+        }
+
+        .about-text {
+            flex-grow: 1;
+            text-align: right;
+        }
+
+        .about-lead {
+            font-size: clamp(24px, 4vw, 32px);
+            font-weight: 900;
+            color: #00f0ff;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+            line-height: 1.4;
+        }
+
+        .about-para {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #b0b3b8;
+            margin-bottom: 30px;
+        }
+
+        .highlight-text {
+            color: #ff007f;
+            font-weight: 900;
+            text-shadow: 0 0 8px rgba(255, 0, 127, 0.3);
+        }
+
+        /* 4. قسم المهارات */
+        .section-title {
+            font-size: clamp(30px, 6vw, 45px);
+            font-weight: 900;
+            margin-bottom: 50px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(255, 0, 127, 0.6);
+            color: #ff007f;
+            border-bottom: 3px solid #00f0ff;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+            z-index: 2;
+        }
+
+        .skill-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            cursor: none;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-10px);
+            background: rgba(0, 240, 255, 0.05);
+            border-color: #00f0ff;
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.2);
+        }
+
+        .skill-card.pink:hover {
+            background: rgba(255, 0, 127, 0.05);
+            border-color: #ff007f;
+            box-shadow: 0 10px 30px rgba(255, 0, 127, 0.2);
+        }
+
+        .card-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .card-desc {
+            font-size: 15px;
+            color: #b0b3b8;
+            line-height: 1.6;
+        }
+
+        /* 5. قسم اتصل بنا */
+        .contact-container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(10, 11, 14, 0.8);
+            border: 2px solid #222;
+            border-radius: 10px;
+            padding: 40px 20px;
+            z-index: 2;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            background: #121318;
+            border: 2px solid #222;
+            border-radius: 5px;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            cursor: none;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+            background: #161820;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            border: 2px solid #ff007f;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 900;
+            font-family: 'Cairo', sans-serif;
+            cursor: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.2);
+        }
+
+        .btn-submit:hover {
+            background: #ff007f;
+            color: #fff;
+            box-shadow: 0 0 25px #ff007f;
+            transform: scale(1.02);
+        }
+
+        /* خطوط الليزر */
+        .laser-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.03));
+            background-size: 100% 4px, 6px 100%;
+            z-index: 10;
+        }
+
+        /* استعلامات الوسائط لتوافق الموبايل */
+        @media (max-width: 768px) {
+            .about-wrapper {
+                flex-direction: column;
+                text-align: center;
+                gap: 30px;
+            }
+            .about-text {
+                text-align: center;
+            }
+            .navbar {
+                padding: 15px 20px;
+            }
+            .nav-links {
+                gap: 15px;
+            }
+        }
+
+        /* أنيمشن نبض النيون الراقي والدائم */
+        @keyframes neonPulse {
+            0% {
+                box-shadow: 0 0 15px rgba(0, 240, 255, 0.3), 0 0 30px rgba(255, 0, 127, 0.2);
+            }
+            100% {
+                box-shadow: 0 0 30px rgba(0, 240, 255, 0.6), 0 0 50px rgba(255, 0, 127, 0.5);
+            }
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(15px, 9999px, 66px, 0); }
+            100% { clip: rect(34px, 9999px, 55px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(70px, 9999px, 105px, 0); }
+            100% { clip: rect(12px, 9999px, 85px, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- عناصر المؤشر المخصص (الماوس النيون) -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-outline" id="cursorOutline"></div>
+
+    <!-- خطوط الليزر التفاعلية في الخلفية -->
+    <div class="laser-lines"></div>
+
+    <!-- شريط التنقل العلوي -->
+    <nav class="navbar">
+        <a href="#hero" class="nav-logo">AMMAR</a>
+        <ul class="nav-links">
+            <li><a href="#hero">الرئيسية</a></li>
+            <li><a href="#about">من أنا</a></li>
+            <li><a href="#skills">المهارات</a></li>
+            <li><a href="#contact">تواصل معي</a></li>
+        </ul>
+    </nav>
+
+    <!-- 1. قسم الهيرو -->
+    <section id="hero">
+        <div class="container">
+            <h1 class="glitch-title">AMMAR'S</h1>
+            <div class="subtitle">THE ULTIMATE DIGITAL EMPIRE</div>
+            <a href="#about" class="btn-enter">دخول الإمبراطورية 🔥</a>
+        </div>
+    </section>
+
+    <!-- 2. قسم "من أنا" مع صورتك الفخمة m.jpg والتأثيرات الهادئة -->
+    <section id="about">
+        <h2 class="section-title" style="text-shadow: 0 0 15px rgba(0, 240, 255, 0.6); color: #00f0ff; border-bottom-color: #ff007f;">العقل المدبر</h2>
+        <div class="about-wrapper">
+            
+            <!-- حاوية صورتك الأسطورية بحدود نيون نابضة هادئة تفاعلية -->
+            <div class="profile-img-container">
+                <img src="m.jpg" alt="عمار">
+            </div>
+
+            <!-- الكلام المفخم جداً -->
+            <div class="about-text">
+                <h3 class="about-lead">أصنع من الخيال <span class="highlight-text">واقعاً رقمياً ملموساً</span>.. لا أبرمج مجرد مواقع، بل أبني إمبراطوريات تتحدث بلغة المستقبل.</h3>
+                <p class="about-para">
+                    أنا <span class="highlight-text">عمار</span>، مصمم ومطور ويب بأسلوب لا يعرف الحدود. أدمج بين جنون الإبداع البصري وقوة الأكواد البرمجية لتقديم تجارب ويب فريدة، سريعة، ومحمية بـ <span class="highlight-text">دروع برمجية فولاذية</span>. هدفي دائماً هو نقل هويتك الرقمية لمستوى آخر من الفخامة والاحترافية.
+                </p>
+                <a href="#contact" class="btn-enter" style="border-color: #ff007f; box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);">ابدأ مشروعك الأسطوري معي</a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 3. قسم المهارات والخوارق -->
+    <section id="skills">
+        <h2 class="section-title">الميزات والقدرات</h2>
+        <div class="skills-grid">
+            <div class="skill-card">
+                <div class="card-icon" style="color: #00f0ff;">⚡</div>
+                <h3 class="card-title">تطوير خارق السمعة</h3>
+                <p class="card-desc">بناء مواقع بتجاوب كامل مع الموبايل والكمبيوتر وسرعة تحميل خارقة لا تتخطى أجزاء من الثانية.</p>
+            </div>
+            <div class="skill-card pink">
+                <div class="card-icon" style="color: #ff007f;">🎨</div>
+                <h3 class="card-title">تصاميم راقية</h3>
+                <p class="card-desc">تجربة مستخدم وتصاميم واجهات (UI/UX) تعتمد على النيون والتأثيرات البصرية المستوحاة من المستقبل.</p>
+            </div>
+            <div class="skill-card">
+                <div class="card-icon" style="color: #00f0ff;">🛡️</div>
+                <h3 class="card-title">حماية فولاذية</h3>
+                <p class="card-desc">تأمين البيانات بالكامل، حماية ضد الاختراق، وربط آمن مئة بالمئة مع قواعد البيانات السحابية.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. قسم اتصل بنا الحقيقي والذكي بالتليجرام -->
+    <section id="contact">
+        <h2 class="section-title" style="text-shadow: 0 0 15px rgba(0, 240, 255, 0.6); color: #00f0ff; border-bottom-color: #ff007f;">تواصل مع السيرفر</h2>
+        <div class="contact-container">
+            <form id="telegramForm">
+                <div class="form-group">
+                    <input type="text" id="senderName" placeholder="اسمك الكريم" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="senderEmail" placeholder="بريدك الإلكتروني المشفر" required>
+                </div>
+                <div class="form-group">
+                    <textarea id="senderMessage" rows="5" placeholder="أكتب رسالتك السرية هنا..." required></textarea>
+                </div>
+                <button type="submit" class="btn-submit" id="submitBtn">إرسال الإشارة اللاسلكية</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- كود الجافا سكريبت للماوس + إرسال الرسائل لتليجرام -->
+    <script>
+        // 1. كود الماوس النيون التفاعلي
+        const cursorDot = document.getElementById("cursorDot");
+        const cursorOutline = document.getElementById("cursorOutline");
+
+        window.addEventListener("mousemove", function(e) {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 150, fill: "forwards" });
+        });
+
+        const hoverTargets = document.querySelectorAll('a, button, .skill-card, input, textarea');
+        hoverTargets.forEach(target => {
+            target.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            target.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+
+
+        // 2. كود الإرسال لتليجرام الفخم والمقفل
+        document.getElementById("telegramForm").addEventListener("submit", function(e) {
+            e.preventDefault(); // منع الصفحة من إعادة التحميل
+
+            // المعلومات التي أرسلتها تم ربطها بالكامل هنا بدون أي نقص
+            const BOT_TOKEN = "8906374656:AAEUYt10rpE3DdEsjjZe6lez1k2t_tfHgGQ";
+            const CHAT_ID = "8757354618";
+
+            const name = document.getElementById("senderName").value;
+            const email = document.getElementById("senderEmail").value;
+            const message = document.getElementById("senderMessage").value;
+            const submitBtn = document.getElementById("submitBtn");
+
+            const textMessage = `🔔 *رسالة جديدة من موقعك الأسطوري:* \n\n👤 *الاسم:* ${name}\n✉️ *الإيميل:* ${email}\n\n💬 *الرسالة:* \n"${message}"`;
+
+            submitBtn.textContent = "جاري إرسال الإشارة اللاسلكية... 📡";
+            submitBtn.style.borderColor = "#00f0ff";
+            submitBtn.style.color = "#00f0ff";
+
+            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    chat_id: CHAT_ID,
+                    text: textMessage,
+                    parse_mode: "Markdown"
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert("تم إرسال رسالتك المشفرة بنجاح! 🚀🤖");
+                    document.getElementById("telegramForm").reset();
+                } else {
+                    alert("حدث خطأ، تأكد من أنك قمت بعمل Start للبوت على تليجرام!");
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("خطأ في الاتصال بالخادم!");
+            })
+            .finally(() => {
+                submitBtn.textContent = "إرسال الإشارة اللاسلكية";
+                submitBtn.style.borderColor = "#ff007f";
+                submitBtn.style.color = "#fff";
+            });
+        });
+    </script>
+</body>
+</html>
